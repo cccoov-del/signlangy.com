@@ -66,14 +66,65 @@ ul.list .why { color: var(--muted); font-size: 13px; display: block; }
 .login .field { margin: 14px 0; }
 .empty { color: var(--muted); font-size: 14px; }
 [hidden] { display: none !important; }
+/* ---------- tabs + stats ---------- */
+.wrap.wide { max-width: 980px; }
+.tabs { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--outline); border-radius: 999px; padding: 5px; width: max-content; margin-bottom: 16px; }
+.tabs button { border: 0; background: none; padding: 8px 18px; border-radius: 999px; font-weight: 800; cursor: pointer; color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--pink); color: #1a0b12; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--card); border: 1px solid var(--outline); border-radius: 20px; padding: 16px 18px; }
+.kpi span { color: var(--muted); font-size: 13px; font-weight: 700; }
+.kpi b { display: block; font: 600 32px/1.15 var(--display); color: var(--mint); margin: 4px 0 2px; }
+.kpi.pink b { color: var(--pink); } .kpi.lav b { color: var(--lav); } .kpi.warm b { color: var(--warm); }
+.kpi small { color: var(--muted); font-size: 13px; display: block; }
+.kpi b.off { color: var(--muted); font-size: 20px; padding: 8px 0 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid2 > .card { margin-bottom: 16px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 130px; margin: 12px 0 6px; border-bottom: 1px solid var(--outline); }
+.bars i { flex: 1; min-height: 2px; background: var(--pink); border-radius: 4px 4px 0 0; opacity: .9; }
+.bars.mint i { background: var(--mint); }
+.bars i.zero { background: var(--outline); opacity: .6; }
+.axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.source { color: var(--muted); font-size: 12px; margin-top: 10px; }
+.split { display: grid; grid-template-columns: 70px 1fr 40px; gap: 10px; align-items: center; padding: 6px 0; }
+.split .track { height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+.split .track i { display: block; height: 100%; background: var(--lav); border-radius: 999px; }
+.split b { text-align: right; font-weight: 800; }
+.ms { padding: 12px 0; border-top: 1px solid var(--outline); }
+.ms:first-of-type { border-top: 0; }
+.ms-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 15px; }
+.ms-head span { color: var(--muted); font-size: 13px; }
+.progress { height: 10px; background: var(--card-2); border-radius: 999px; margin: 8px 0; overflow: hidden; }
+.progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--lav)); border-radius: 999px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.chips li { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--card-2); color: var(--muted); }
+.chips li.done { background: rgba(121,232,192,.15); color: var(--mint); }
+.chips li.next { outline: 1px dashed var(--pink); color: var(--cream); }
+.celebrate { background: linear-gradient(120deg, rgba(255,79,163,.22), rgba(169,139,255,.22)); border: 1px solid var(--pink); border-radius: 22px; padding: 18px 20px; margin-bottom: 16px; display: flex; gap: 14px; align-items: center; }
+.celebrate img { width: 64px; height: 64px; flex: none; }
+.celebrate h2 { font-size: 22px; }
+.review { padding: 12px 0; border-top: 1px solid var(--outline); }
+.review:first-child { border-top: 0; }
+.review .stars { color: var(--warm); letter-spacing: 1px; }
+.review p { margin-top: 4px; font-size: 15px; }
+.review small { color: var(--muted); font-size: 12px; }
+.conns { display: flex; flex-wrap: wrap; gap: 8px; }
+.conn { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--card-2); color: var(--muted); }
+.conn.ok { background: rgba(121,232,192,.12); color: var(--mint); }
+.conn.wait { background: rgba(255,201,107,.12); color: var(--warm); }
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .grid2 { grid-template-columns: 1fr; gap: 0; }
+}
 @media (max-width: 480px) {
   .now { grid-template-columns: 1fr; }
   .row { grid-template-columns: 22px 1fr 1fr 40px; }
+  .kpi b { font-size: 26px; }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap wide">
   <header class="top">
     <a class="brand" href="/"><img src="/img/icon-256.png" alt="" width="36" height="36"><span>SignLangy <small>Admin</small></span></a>
     <button class="btn ghost small" id="signout" hidden>Sign out</button>
@@ -87,6 +138,52 @@ ul.list .why { color: var(--muted); font-size: 13px; display: block; }
   </section>
 
   <main id="app" hidden>
+    <div class="tabs" role="tablist" aria-label="Admin sections">
+      <button role="tab" id="tabStats" aria-selected="true" aria-controls="statsPane">Stats ♡</button>
+      <button role="tab" id="tabPrices" aria-selected="false" aria-controls="pricesPane">Prices</button>
+    </div>
+
+    <div id="statsPane" role="tabpanel" aria-labelledby="tabStats">
+      <div id="celebrate"></div>
+      <p class="msg" id="statsMsg"></p>
+      <section class="kpis" id="kpis"></section>
+      <div class="grid2">
+        <section class="card">
+          <h2>Buyers, last 30 days</h2>
+          <div class="bars" id="buyerBars" role="img"></div>
+          <div class="axis" id="buyerAxis"></div>
+          <p class="source">From the price server. Test purchases are never counted.</p>
+        </section>
+        <section class="card">
+          <h2>Installs, last 30 days</h2>
+          <div id="installBox"></div>
+        </section>
+      </div>
+      <div class="grid2">
+        <section class="card">
+          <h2>Milestones ♡</h2>
+          <div id="milestones"></div>
+          <p class="source">A goal stays ticked once it's reached, even if numbers dip later.</p>
+        </section>
+        <div>
+          <section class="card">
+            <h2>Buyers by price</h2>
+            <div id="byPrice"></div>
+          </section>
+          <section class="card">
+            <h2>Google Play reviews</h2>
+            <div id="reviews"></div>
+          </section>
+        </div>
+      </div>
+      <section class="card">
+        <h2>Connections</h2>
+        <div class="conns" id="conns"></div>
+        <p class="source" id="updated"></p>
+      </section>
+    </div>
+
+    <div id="pricesPane" role="tabpanel" aria-labelledby="tabPrices" hidden>
     <section class="card">
       <h2>Right now</h2>
       <p class="hint" id="nowHint">&nbsp;</p>
@@ -130,6 +227,7 @@ ul.list .why { color: var(--muted); font-size: 13px; display: block; }
       <h2>Latest buyers</h2>
       <ul class="list" id="recent"></ul>
     </section>
+    </div>
   </main>
 </div>
 
@@ -251,15 +349,178 @@ const auth = getAuth(fb);
     });
   }
 
+  // ---------- stats ----------
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const count = (n) => Number(n || 0).toLocaleString();
+  const shortDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString([], { month: "short", day: "numeric" });
+  const KIND = {
+    buyers: { title: "Buyers", fmt: count },
+    revenue: { title: "Money in (USD)", fmt: (v) => "$" + count(v) },
+    installs: { title: "Installs", fmt: count },
+  };
+
+  function kpi(label, value, sub, tone, off) {
+    const k = el("div", "kpi" + (tone ? " " + tone : ""));
+    k.append(el("span", null, label), el("b", off ? "off" : null, value), el("small", null, sub || ""));
+    return k;
+  }
+
+  function bars(box, days, key, label) {
+    box.textContent = "";
+    const max = Math.max(1, ...days.map((d) => d[key] || 0));
+    days.forEach((d) => {
+      const v = d[key] || 0;
+      const i = el("i", v ? null : "zero");
+      i.style.height = (v ? Math.max(4, (v / max) * 100) : 2) + "%";
+      i.title = shortDay(d.day) + ": " + v;
+      box.appendChild(i);
+    });
+    const total = days.reduce((s, d) => s + (d[key] || 0), 0);
+    box.setAttribute("aria-label", label + ": " + total + " in the last 30 days, most in one day " + (max > 1 || total ? max : 0) + ".");
+  }
+
+  function axis(box, days) {
+    box.textContent = "";
+    box.append(el("span", null, shortDay(days[0].day)), el("span", null, shortDay(days[15].day)), el("span", null, "Today"));
+  }
+
+  function drawStats(s) {
+    // Celebration for goals reached since the last visit.
+    const fresh = s.milestones.filter((m) => m.reachedAt && !m.seen);
+    const cel = $("celebrate"); cel.textContent = "";
+    if (fresh.length) {
+      const best = {};
+      fresh.forEach((m) => { if (!best[m.kind] || m.threshold > best[m.kind].threshold) best[m.kind] = m; });
+      const phrase = (m) => m.kind === "buyers" ? (m.threshold === 1 ? "your first buyer" : count(m.threshold) + " buyers")
+        : m.kind === "revenue" ? "$" + count(m.threshold) + " in sales" : count(m.threshold) + " installs";
+      const lines = Object.values(best).map(phrase);
+      const box = el("div", "celebrate");
+      const img = el("img"); img.src = "/img/critter-128.webp"; img.alt = ""; img.width = 64; img.height = 64;
+      const txt = el("div");
+      txt.append(el("h2", null, "🎉 Goal reached!"), el("p", null, "You hit " + lines.join(" and ") + ". Pinky is proud of you."));
+      box.append(img, txt); cel.appendChild(box);
+      setTimeout(() => { call("milestonesSeen").catch(() => {}); }, 4000);
+    }
+
+    // Headline numbers.
+    const k = $("kpis"); k.textContent = "";
+    const wk = s.buyersLast7, pw = s.buyersPrev7;
+    k.append(
+      kpi("Buyers", count(s.buyers), "+" + wk + " this week" + (pw ? " (" + (wk >= pw ? "▲" : "▼") + " vs " + pw + ")" : ""), "pink"),
+      kpi("Money in this month", money(s.revenueThisMonthUsd), "last month " + money(s.revenueLastMonthUsd), "lav"),
+      kpi("Money in, all time", money(s.revenueUsd), "list price, before Google's 15% fee"),
+      kpi("Selling now", money(s.offer.priceUsd), s.offer.override ? "set by you, ladder paused" : s.offer.spotsLeft == null ? "last price on the ladder" : s.offer.spotsLeft + " spots left at this price", "warm"),
+      s.installs.ready
+        ? kpi("Installs (Google Play)", count(s.installs.total), count(s.installs.activeDevices) + " phones have it now")
+        : kpi("Installs (Google Play)", s.installs.connected ? "First report soon" : "Not connected", s.installs.connected ? "Play writes it about once a day" : "see Connections below", null, true),
+      s.ratings.ready
+        ? kpi("Rating (Google Play)", "★ " + Number(s.ratings.average).toFixed(2), "all ratings, as of " + shortDay(s.ratings.lastDate), "warm")
+        : kpi("Rating (Google Play)", s.ratings.connected ? "No ratings yet" : "Not connected", s.ratings.connected ? "shows once people rate the app" : "see Connections below", null, true),
+    );
+
+    bars($("buyerBars"), s.days, "buyers", "Buyers per day");
+    axis($("buyerAxis"), s.days);
+
+    const ib = $("installBox"); ib.textContent = "";
+    if (s.installs.ready) {
+      const b = el("div", "bars mint"); b.setAttribute("role", "img");
+      const a = el("div", "axis");
+      ib.append(b, a);
+      bars(b, s.days, "installs", "Installs per day"); axis(a, s.days);
+      ib.appendChild(el("p", "source", "New installs per day from Google Play's daily report (people installing for the first time). Latest day in the report: " + shortDay(s.installs.lastDate) + "."));
+    } else if (s.installs.connected) {
+      ib.appendChild(el("p", "empty", "Google Play hasn't written SignLangy's first install report yet. It usually appears 1–2 days after launch and then updates about once a day."));
+    } else {
+      ib.appendChild(el("p", "empty", "The server can't read Google Play's install reports yet. In Play Console → Users and permissions, give the server account (play-subscriptions@altchatapp.iam.gserviceaccount.com) the permission \"View app information and download bulk reports\"."));
+    }
+
+    // Milestones.
+    const ms = $("milestones"); ms.textContent = "";
+    const current = { buyers: s.buyers, revenue: s.revenueUsd, installs: s.installs.ready ? s.installs.total : null };
+    ["buyers", "revenue", "installs"].forEach((kind) => {
+      const rows = s.milestones.filter((m) => m.kind === kind);
+      const next = rows.find((m) => !m.reachedAt);
+      const prevT = rows.filter((m) => m.reachedAt).map((m) => m.threshold).pop() || 0;
+      const cur = current[kind];
+      const g = el("div", "ms");
+      const head = el("div", "ms-head");
+      head.appendChild(el("b", null, KIND[kind].title));
+      head.appendChild(el("span", null, cur == null ? "waiting for Google Play's report"
+        : KIND[kind].fmt(cur) + " now" + (next ? " · " + KIND[kind].fmt(Math.max(0, +(next.threshold - cur).toFixed(2))) + " to go to " + KIND[kind].fmt(next.threshold) : " · every goal reached!")));
+      const p = el("div", "progress"); const bar = el("i");
+      const pct = cur == null || !next ? (next ? 0 : 100) : Math.min(100, Math.max(0, ((cur - prevT) / Math.max(1e-9, next.threshold - prevT)) * 100));
+      bar.style.width = pct + "%"; p.appendChild(bar);
+      p.setAttribute("role", "progressbar"); p.setAttribute("aria-valuenow", String(Math.round(pct))); p.setAttribute("aria-valuemin", "0"); p.setAttribute("aria-valuemax", "100");
+      p.setAttribute("aria-label", KIND[kind].title + " progress to the next goal");
+      const chips = el("ul", "chips");
+      const firstOpen = rows.findIndex((m) => !m.reachedAt);
+      rows.slice(0, firstOpen === -1 ? rows.length : firstOpen + 3).forEach((m, i) => {
+        const li = el("li", m.reachedAt ? "done" : i === firstOpen ? "next" : null, (m.reachedAt ? "✓ " : "○ ") + KIND[kind].fmt(m.threshold));
+        li.title = m.reachedAt ? "Reached " + new Date(m.reachedAt).toLocaleDateString([], { dateStyle: "medium" }) : "Not yet";
+        chips.appendChild(li);
+      });
+      g.append(head, p, chips); ms.appendChild(g);
+    });
+
+    // Buyers by price.
+    const bp = $("byPrice"); bp.textContent = "";
+    if (!s.byPrice.length) bp.appendChild(el("p", "empty", "No buyers yet."));
+    const most = Math.max(1, ...s.byPrice.map((x) => x.buyers));
+    s.byPrice.forEach((x) => {
+      const r = el("div", "split"); const t = el("div", "track"); const i = el("i");
+      i.style.width = (x.buyers / most) * 100 + "%"; t.appendChild(i);
+      r.append(el("span", null, money(x.priceUsd)), t, el("b", null, count(x.buyers)));
+      bp.appendChild(r);
+    });
+    if (s.tests) bp.appendChild(el("p", "source", s.tests + " test purchase" + (s.tests === 1 ? "" : "s") + " not counted."));
+
+    // Reviews.
+    const rv = $("reviews"); rv.textContent = "";
+    if (!s.reviews.connected) rv.appendChild(el("p", "empty", "The server can't read Google Play reviews yet (it needs the \"Reply to reviews\" permission in Play Console)."));
+    else if (!s.reviews.list.length) rv.appendChild(el("p", "empty", "No written reviews in the last 7 days. Google only shares reviews with text from the past week."));
+    s.reviews.list.forEach((r) => {
+      const d = el("div", "review");
+      const st = el("span", "stars", "★".repeat(r.stars || 0) + "☆".repeat(5 - (r.stars || 0)));
+      st.setAttribute("aria-label", (r.stars || 0) + " out of 5 stars");
+      d.append(st, el("p", null, r.text || "(no text)"),
+        el("small", null, [r.author || "Anonymous", r.language, r.appVersion ? "v" + r.appVersion : null, r.at ? new Date(r.at).toLocaleDateString([], { dateStyle: "medium" }) : null].filter(Boolean).join(" · ")));
+      rv.appendChild(d);
+    });
+
+    // Connections.
+    const cn = $("conns"); cn.textContent = "";
+    const conn = (state, name) => cn.appendChild(el("span", "conn " + state, (state === "ok" ? "● Connected" : state === "wait" ? "◐ Waiting for first report" : "○ Not connected") + " · " + name));
+    conn("ok", "Purchases (price server)");
+    conn(s.installs.connected ? (s.installs.ready ? "ok" : "wait") : "", "Google Play installs");
+    conn(s.ratings.connected ? (s.ratings.ready ? "ok" : "wait") : "", "Google Play ratings");
+    conn(s.reviews.connected ? "ok" : "", "Google Play reviews");
+    $("updated").textContent = "Updated " + new Date(s.generatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ". No website or in-app tracking: SignLangy doesn't collect any.";
+  }
+
+  async function loadStats() {
+    try { say("statsMsg", ""); drawStats(await call("stats")); }
+    catch (e) { say("statsMsg", "Couldn't load stats: " + e.message, true); }
+  }
+
+  function showTab(which) {
+    const stats = which === "stats";
+    $("tabStats").setAttribute("aria-selected", String(stats));
+    $("tabPrices").setAttribute("aria-selected", String(!stats));
+    $("statsPane").hidden = !stats; $("pricesPane").hidden = stats;
+    if (stats) loadStats();
+  }
+  $("tabStats").addEventListener("click", () => showTab("stats"));
+  $("tabPrices").addEventListener("click", () => showTab("prices"));
+
   function friendly(err) {
     if (!err) return "";
-    if (/403|permission/i.test(err)) return "Google is still switching on access for the server. This can take up to a day. Press Try again later.";
+    if (/403|permission/i.test(err)) return "Google Play refused the request (no permission). Press Try again; if it keeps happening, check the server account's access in Play Console.";
     if (/billing|no.*bundle|apk/i.test(err)) return "Upload an app build with the purchase screen to Google Play first.";
     return err;
   }
 
   async function load() {
-    try { draw(await call("get")); }
+    try { draw(await call("get")); if (!$("statsPane").hidden) loadStats(); }
     catch (e) {
       if (e.code === "denied") { await signOut(auth); showLogin(e.message); }
       else showLogin(e.message);
