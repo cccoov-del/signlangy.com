@@ -68,6 +68,8 @@ ul.list .why { color: var(--muted); font-size: 13px; display: block; }
 [hidden] { display: none !important; }
 /* ---------- tabs + stats ---------- */
 .wrap.wide { max-width: 980px; }
+.appswitch { margin-bottom: 0; }
+.appswitch button { padding: 6px 12px; font-size: 13px; }
 .tabs { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--outline); border-radius: 999px; padding: 5px; width: max-content; margin-bottom: 16px; }
 .tabs button { border: 0; background: none; padding: 8px 18px; border-radius: 999px; font-weight: 800; cursor: pointer; color: var(--muted); }
 .tabs button[aria-selected="true"] { background: var(--pink); color: #1a0b12; }
@@ -127,7 +129,13 @@ ul.list .why { color: var(--muted); font-size: 13px; display: block; }
 <div class="wrap wide">
   <header class="top">
     <a class="brand" href="/"><img src="/img/icon-256.png" alt="" width="36" height="36"><span>SignLangy <small>Admin</small></span></a>
-    <button class="btn ghost small" id="signout" hidden>Sign out</button>
+    <div class="actions">
+      <div class="tabs appswitch" role="tablist" aria-label="Which app" id="appSwitch" hidden>
+        <button role="tab" id="appNew" aria-selected="true">New app</button>
+        <button role="tab" id="appOld" aria-selected="false">Original app</button>
+      </div>
+      <button class="btn ghost small" id="signout" hidden>Sign out</button>
+    </div>
   </header>
 
   <section class="card login" id="login" hidden>
@@ -237,17 +245,25 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 
 // Google sign-in settings come from the price server (kept out of this public repo).
 // Access is checked on the server: only cccoov@gmail.com.
-const API_URL = "https://us-central1-altchatapp.cloudfunctions.net/signlangyAdmin";
+// Two apps share this page: the relaunched app (com.signlangy.app) and the
+// original one (com.sign.language.signlangy, unpublished; its buyers keep it).
+const BASE = "https://us-central1-altchatapp.cloudfunctions.net";
+const APPS = {
+  app: { url: BASE + "/signlangyAppAdmin", label: "New app" },
+  original: { url: BASE + "/signlangyAdmin", label: "Original app" },
+};
+let currentApp = "app";
+try { if (localStorage.getItem("sl.adminApp") === "original") currentApp = "original"; } catch (_) {}
+const API_URL = APPS.original.url; // Google sign-in settings (same for both)
 const fb = initializeApp(await (await fetch(API_URL)).json());
 const auth = getAuth(fb);
 
 (() => {
-  const API = API_URL;
   const $ = (id) => document.getElementById(id);
   const money = (n) => "$" + Number(n).toFixed(2);
 
   async function call(action, extra) {
-    const res = await fetch(API, {
+    const res = await fetch(APPS[currentApp].url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(Object.assign({ idToken: await auth.currentUser.getIdToken(), action }, extra || {})),
@@ -265,7 +281,7 @@ const auth = getAuth(fb);
   function say(id, text, bad) { const el = $(id); el.textContent = text || ""; el.classList.toggle("bad", !!bad); }
 
   function showLogin(message) {
-    $("app").hidden = true; $("signout").hidden = true; $("login").hidden = false;
+    $("app").hidden = true; $("signout").hidden = true; $("appSwitch").hidden = true; $("login").hidden = false;
     say("loginMsg", message || "", !!message);
   }
 
@@ -299,7 +315,7 @@ const auth = getAuth(fb);
 
   // ---------- state ----------
   function draw(s) {
-    $("login").hidden = true; $("app").hidden = false; $("signout").hidden = false;
+    $("login").hidden = true; $("app").hidden = false; $("signout").hidden = false; $("appSwitch").hidden = false;
     $("nowPrice").textContent = money(s.offer.priceUsd);
     $("sold").textContent = s.sold;
     if (s.offer.override) {
@@ -576,6 +592,19 @@ const auth = getAuth(fb);
     say("syncMsg", "Checked with Google Play.");
     return s;
   }));
+
+  function showApp(which) {
+    currentApp = which;
+    try { localStorage.setItem("sl.adminApp", which); } catch (_) {}
+    $("appNew").setAttribute("aria-selected", String(which === "app"));
+    $("appOld").setAttribute("aria-selected", String(which === "original"));
+    $("kpis").textContent = ""; $("celebrate").textContent = "";
+    load();
+  }
+  $("appNew").addEventListener("click", () => showApp("app"));
+  $("appOld").addEventListener("click", () => showApp("original"));
+  $("appNew").setAttribute("aria-selected", String(currentApp === "app"));
+  $("appOld").setAttribute("aria-selected", String(currentApp === "original"));
 
   onAuthStateChanged(auth, (user) => { if (user) load(); else showLogin(); });
 })();
